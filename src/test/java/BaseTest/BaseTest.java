@@ -5,9 +5,11 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.io.FileUtils;
 import org.openqa.selenium.OutputType;
+import org.openqa.selenium.PageLoadStrategy;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 
@@ -46,13 +48,11 @@ public class BaseTest {
 
     }
 
-    public String getScreenShot(String testCasename) throws IOException {
-        TakesScreenshot ts = (TakesScreenshot)driver;
-        File screenshot = ts.getScreenshotAs(OutputType.FILE);
-        File file = new File(System.getProperty("user.dir") + "\\screenshots\\" + testCasename + ".png");
-        FileUtils.copyFile(file, screenshot);
-        return System.getProperty("user.dir") + "\\screenshots\\" + testCasename + ".png";
-
+    public String getScreenshot(String testCaseName, WebDriver driver) throws IOException {
+        File source = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
+        File dest = new File(System.getProperty("user.dir") + "//reports//" + testCaseName + ".png");
+        FileUtils.copyFile(source, dest);
+        return dest.getAbsolutePath();
     }
 
     @BeforeMethod(alwaysRun = true)

@@ -3,8 +3,7 @@
 
 <suite name="Selenium Test Suite"
        parallel="tests"
-       thread-count="2"
->
+       thread-count="4">
 
     <listeners>
         <listener class-name="BaseTest.Listeners"/>

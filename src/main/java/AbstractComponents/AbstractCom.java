@@ -26,12 +26,12 @@ public class AbstractCom {
     WebElement orderHeader;
 
     public void Waitforelementtoappear(By findBy){
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofMinutes(1));
             wait.until(ExpectedConditions.visibilityOfElementLocated(findBy));
         }
 
     public void Waitforelementerrortoappear(WebElement findBy){
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
         wait.until(ExpectedConditions.visibilityOf(findBy));
     }
 

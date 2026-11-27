@@ -11,76 +11,48 @@ import org.testng.ITestResult;
 
 import java.io.IOException;
 
-public class Listeners extends BaseTest implements ITestListener {
+public class Listeners implements ITestListener {
 
-    ExtentTest test;
-    ExtentReports extent;
+    ExtentReports extent = new ExtentReportsNG().getReportObject();
+    ThreadLocal<ExtentTest> extentTest = new ThreadLocal<>();
 
     @Override
     public void onTestStart(ITestResult result) {
-        ITestListener.super.onTestStart(result);
-
-      test =  extent.createTest(result.getMethod().getMethodName());
-
+        ExtentTest test = extent.createTest(result.getMethod().getMethodName());
+        extentTest.set(test);
     }
 
     @Override
     public void onTestSuccess(ITestResult result) {
-        ITestListener.super.onTestSuccess(result);
-        test.log(Status.PASS,"Test Passed");
+        extentTest.get().log(Status.PASS, "Test Passed");
     }
-
 
     @Override
     public void onTestFailure(ITestResult result) {
-        ITestListener.super.onTestFailure(result);
-        test.fail(result.getThrowable());
+        extentTest.get().fail(result.getThrowable());
 
-       /* try {
-            driver = (WebDriver) result.getTestClass().getRealClass().getField("driver")
-                    .get(result.getInstance());
-        } catch (Exception e1) {
-            e1.printStackTrace();
-        }*/
-
-        String filepath = null;
+        WebDriver driver = null;
+        String filePath = null;
         try {
-            filepath = getScreenShot(result.getMethod().getMethodName());
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+            driver = (WebDriver) result.getTestClass().getRealClass()
+                    .getField("driver").get(result.getInstance());
+            filePath = new BaseTest().getScreenshot(result.getMethod().getMethodName(), driver);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-        test.addScreenCaptureFromPath(filepath,result.getMethod().getMethodName());
 
+        if (filePath != null) {
+            extentTest.get().addScreenCaptureFromPath(filePath, result.getMethod().getMethodName());
+        }
     }
 
     @Override
     public void onTestSkipped(ITestResult result) {
-        ITestListener.super.onTestSkipped(result);
-
-
-    }
-
-    @Override
-    public void onTestFailedWithTimeout(ITestResult result) {
-        ITestListener.super.onTestFailedWithTimeout(result);
-    }
-
-    @Override
-    public void onTestFailedButWithinSuccessPercentage(ITestResult result) {
-        ITestListener.super.onTestFailedButWithinSuccessPercentage(result);
-    }
-
-    @Override
-    public void onStart(ITestContext context) {
-        ITestListener.super.onStart(context);
-
+        extentTest.get().skip(result.getThrowable());
     }
 
     @Override
     public void onFinish(ITestContext context) {
-        ITestListener.super.onFinish(context);
         extent.flush();
     }
-
-
 }
